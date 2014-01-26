@@ -1,6 +1,6 @@
 %bcond_without snmp
-%bcond_without sha1
 %bcond_without vrrp
+%bcond_without sha1
 %bcond_with profile
 %bcond_with debug
 
@@ -8,14 +8,22 @@
 
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
-Version: 1.2.8
-Release: 1%{?dist}
+Version: 1.2.10
+Release: 2%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
 
 Source0: http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1: keepalived.service
+
+Patch1: 0001-ipvs-make-nlerr2syserr-libnl-dependent.patch
+Patch2: 0002-fix-libnl-libnl-3-logic-in-configure-script.patch
+Patch3: 0003-libipvs-libnl-3-include-fix.patch
+Patch4: 0004-lib-extend-command-lib-string-parser.patch
+Patch5: 0005-lib-cosmetics-at-command.c.patch
+Patch6: 0006-lib-extend-vty-to-support-logger.patch
+Patch7: 0007-autoconf-better-libnl3-detection.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -27,7 +35,7 @@ BuildRequires: net-snmp-devel
 %endif
 BuildRequires: systemd-units
 BuildRequires: openssl-devel
-BuildRequires: libnl-devel
+BuildRequires: libnl3-devel
 BuildRequires: kernel-devel
 BuildRequires: popt-devel
 
@@ -47,6 +55,13 @@ infrastructures.
 
 %prep
 %setup -q
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
 
 %build
 %configure \
@@ -102,6 +117,15 @@ rm -rf %{buildroot}
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.2.10-2
+- Mass rebuild 2014-01-24
+
+* Tue Jan 14 2014 Ryan O'Hara <rohara@redhat.com> - 1.2.10-1
+- Rebase to upstream version 1.2.10 (#1052359)
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.2.8-2
+- Mass rebuild 2013-12-27
+
 * Thu Sep 05 2013 Ryan O'Hara <rohara@redhat.com> - 1.2.8-1
 - Update to 1.2.8.
 
