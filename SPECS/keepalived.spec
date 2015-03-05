@@ -7,9 +7,9 @@
 %global _hardened_build 1
 
 Name: keepalived
-Summary: High Availability monitor built upon LVS, VRRP and service pollers
-Version: 1.2.10
-Release: 2%{?dist}
+Summary: Load balancer and high availability service
+Version: 1.2.13
+Release: 6%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -17,13 +17,7 @@ Group: System Environment/Daemons
 Source0: http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1: keepalived.service
 
-Patch1: 0001-ipvs-make-nlerr2syserr-libnl-dependent.patch
-Patch2: 0002-fix-libnl-libnl-3-logic-in-configure-script.patch
-Patch3: 0003-libipvs-libnl-3-include-fix.patch
-Patch4: 0004-lib-extend-command-lib-string-parser.patch
-Patch5: 0005-lib-cosmetics-at-command.c.patch
-Patch6: 0006-lib-extend-vty-to-support-logger.patch
-Patch7: 0007-autoconf-better-libnl3-detection.patch
+Patch0: bz1085535-keepalived-man-snmp.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -41,27 +35,17 @@ BuildRequires: popt-devel
 
 %description
 Keepalived provides simple and robust facilities for load balancing
-and high availability to Linux system and Linux based infrastructures.
-The load balancing framework relies on well-known and widely used
-Linux Virtual Server (IPVS) kernel module providing Layer4 load
-balancing. Keepalived implements a set of checkers to dynamically and
-adaptively maintain and manage load-balanced server pool according
-their health. High availability is achieved by VRRP protocol. VRRP is
-a fundamental brick for router failover. In addition, keepalived
-implements a set of hooks to the VRRP finite state machine providing
-low-level and high-speed protocol interactions. Keepalived frameworks
-can be used independently or all together to provide resilient
-infrastructures.
+and high availability.  The load balancing framework relies on the
+well-known and widely used Linux Virtual Server (IPVS) kernel module
+providing layer-4 (transport layer) load balancing.  Keepalived
+implements a set of checkers to dynamically and adaptively maintain
+and manage a load balanced server pool according their health.
+Keepalived also implements the Virtual Router Redundancy Protocol
+(VRRPv2) to achieve high availability with director failover.
 
 %prep
 %setup -q
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
+%patch0 -p1
 
 %build
 %configure \
@@ -73,19 +57,21 @@ infrastructures.
 %{__make} %{?_smp_mflags} STRIP=/bin/true
 
 %install
-rm -rf %{buildroot}
-make install DESTDIR=%{buildroot}
-rm -rf %{buildroot}%{_initrddir}/
-rm -rf %{buildroot}%{_sysconfdir}/keepalived/samples/
+%{__rm} -rf %{buildroot}
+%{__rm} -rf doc/samples/*.pem
+%{__make} install DESTDIR=%{buildroot}
+%{__rm} -rf %{buildroot}%{_initrddir}/
+%{__rm} -rf %{buildroot}%{_sysconfdir}/keepalived/samples/
 %{__install} -p -D -m 0644 %{SOURCE1} %{buildroot}%{_unitdir}/keepalived.service
+%{__mkdir_p} %{buildroot}%{_libexecdir}/keepalived
 
 %if %{with snmp}
-mkdir -p %{buildroot}%{_datadir}/snmp/mibs/
+%{__mkdir_p} %{buildroot}%{_datadir}/snmp/mibs/
 %{__install} -p -D -m 0644 doc/KEEPALIVED-MIB %{buildroot}%{_datadir}/snmp/mibs/KEEPALIVED-MIB.txt
 %endif
 
 %clean
-rm -rf %{buildroot}
+%{__rm} -rf %{buildroot}
 
 %post
 %systemd_post keepalived.service
@@ -98,25 +84,41 @@ rm -rf %{buildroot}
 
 %files
 %defattr(-,root,root,-)
-%attr(0755,root,root) %{_sbindir}/keepalived
-%attr(0644,root,root) %{_sysconfdir}/sysconfig/keepalived
-%attr(0644,root,root) %{_sysconfdir}/keepalived/keepalived.conf
-%doc AUTHOR ChangeLog CONTRIBUTORS COPYING README TODO
-%doc doc/keepalived.conf.SYNOPSIS doc/samples/keepalived.conf.*
+%doc AUTHOR ChangeLog CONTRIBUTORS COPYING README TODO VERSION
+%doc doc/keepalived.conf.SYNOPSIS doc/NOTE_vrrp_vmac.txt doc/samples/
 %dir %{_sysconfdir}/keepalived/
-%config(noreplace) %{_sysconfdir}/keepalived/keepalived.conf
-%config(noreplace) %{_sysconfdir}/sysconfig/keepalived
+%dir %{_libexecdir}/keepalived/
+%attr(0644,root,root) %config(noreplace) %{_sysconfdir}/keepalived/keepalived.conf
+%attr(0644,root,root) %config(noreplace) %{_sysconfdir}/sysconfig/keepalived
+%{_unitdir}/keepalived.service
 %if %{with snmp}
 %{_datadir}/snmp/mibs/KEEPALIVED-MIB.txt
 %endif
-%{_bindir}/genhash
-%{_unitdir}/keepalived.service
-%{_sbindir}/keepalived
+%attr(0755,root,root) %{_bindir}/genhash
+%attr(0755,root,root) %{_sbindir}/keepalived
 %{_mandir}/man1/genhash.1*
 %{_mandir}/man5/keepalived.conf.5*
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Tue Nov 18 2014 Ryan O'Hara <rohara@redhat.com> - 1.2.13-6
+- Fix typo in changelog
+
+* Mon Nov 10 2014 Ryan O'Hara <rohara@redhat.com> - 1.2.13-5
+- Bump release number (#1158114)
+
+* Thu Nov 06 2014 Ryan O'Hara <rohara@redhat.com> - 1.2.13-4
+- Create /usr/libexec/keepalived directory (#1158114)
+
+* Tue Sep 30 2014 Ryan O'Hara <rohara@redhat.com> - 1.2.13-3
+- Minor spec file modifications (#1067693, #1067145)
+
+* Tue Sep 30 2014 Ryan O'Hara <rohara@redhat.com> - 1.2.13-2
+- Add SNMP subsystem option to man page (#1085535)
+
+* Thu Aug 07 2014 Ryan O'Hara <rohara@redhat.com> - 1.2.13-1
+- Rebase to upstream version 1.2.13 (#1111716)
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.2.10-2
 - Mass rebuild 2014-01-24
 
@@ -191,7 +193,7 @@ rm -rf %{buildroot}
 - convert to systemd
 - fix ip_vs.h path searching in configure
 
-* Tue Jul 23 2011 Matthias Saou <http://freshrpms.net/> 1.2.2-2
+* Sat Jul 23 2011 Matthias Saou <http://freshrpms.net/> 1.2.2-2
 - Build against libnl for Fedora. RHEL's libnl is too old.
 
 * Sat May 21 2011 Matthias Saou <http://freshrpms.net/> 1.2.2-1
