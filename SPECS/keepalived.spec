@@ -9,7 +9,7 @@
 Name: keepalived
 Summary: Load balancer and high availability service
 Version: 1.2.13
-Release: 6%{?dist}
+Release: 7%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -18,6 +18,7 @@ Source0: http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1: keepalived.service
 
 Patch0: bz1085535-keepalived-man-snmp.patch
+Patch1: bz1181107-global-data-after-parse.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -46,6 +47,7 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %prep
 %setup -q
 %patch0 -p1
+%patch1 -p1
 
 %build
 %configure \
@@ -101,6 +103,9 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Thu Jun 25 2015 Ryan O'Hara <rohara@redhat.com> - 1.2.13-7
+- Set global default values after parsing config file (#1181107)
+
 * Tue Nov 18 2014 Ryan O'Hara <rohara@redhat.com> - 1.2.13-6
 - Fix typo in changelog
 
