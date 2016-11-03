@@ -9,7 +9,7 @@
 Name: keepalived
 Summary: Load balancer and high availability service
 Version: 1.2.13
-Release: 7%{?dist}
+Release: 8%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -103,6 +103,9 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Fri Jul 01 2016 Ryan O'Hara <rohara@redhat.com> - 1.2.13-8
+- Add PIDFile to systemd unit file (#1336190)
+
 * Thu Jun 25 2015 Ryan O'Hara <rohara@redhat.com> - 1.2.13-7
 - Set global default values after parsing config file (#1181107)
 
