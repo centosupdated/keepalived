@@ -9,7 +9,7 @@
 Name: keepalived
 Summary: Load balancer and high availability service
 Version: 1.2.13
-Release: 8%{?dist}
+Release: 9%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -19,6 +19,7 @@ Source1: keepalived.service
 
 Patch0: bz1085535-keepalived-man-snmp.patch
 Patch1: bz1181107-global-data-after-parse.patch
+Patch2: bz1429880-optimize-close-syscalls.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -48,6 +49,7 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %setup -q
 %patch0 -p1
 %patch1 -p1
+%patch2 -p1
 
 %build
 %configure \
@@ -103,6 +105,9 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Mon Mar 27 2017 Ryan O'Hara <rohara@redhat.com> - 1.2.13-9
+- Fix high number of close system calls (#1429880)
+
 * Fri Jul 01 2016 Ryan O'Hara <rohara@redhat.com> - 1.2.13-8
 - Add PIDFile to systemd unit file (#1336190)
 
