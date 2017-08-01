@@ -8,8 +8,8 @@
 
 Name: keepalived
 Summary: Load balancer and high availability service
-Version: 1.2.13
-Release: 9%{?dist}
+Version: 1.3.5
+Release: 1%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -17,9 +17,7 @@ Group: System Environment/Daemons
 Source0: http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1: keepalived.service
 
-Patch0: bz1085535-keepalived-man-snmp.patch
-Patch1: bz1181107-global-data-after-parse.patch
-Patch2: bz1429880-optimize-close-syscalls.patch
+Patch0: bz1419049-fix-unused-variables.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -32,8 +30,9 @@ BuildRequires: net-snmp-devel
 BuildRequires: systemd-units
 BuildRequires: openssl-devel
 BuildRequires: libnl3-devel
-BuildRequires: kernel-devel
-BuildRequires: popt-devel
+BuildRequires: ipset-devel
+BuildRequires: iptables-devel
+BuildRequires: libnfnetlink-devel
 
 %description
 Keepalived provides simple and robust facilities for load balancing
@@ -48,15 +47,13 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %prep
 %setup -q
 %patch0 -p1
-%patch1 -p1
-%patch2 -p1
 
 %build
 %configure \
     %{?with_debug:--enable-debug} \
     %{?with_profile:--enable-profile} \
     %{!?with_vrrp:--disable-vrrp} \
-    %{?with_snmp:--enable-snmp} \
+    %{?with_snmp:--enable-snmp --enable-snmp-rfc} \
     %{?with_sha1:--enable-sha1}
 %{__make} %{?_smp_mflags} STRIP=/bin/true
 
@@ -71,7 +68,6 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 
 %if %{with snmp}
 %{__mkdir_p} %{buildroot}%{_datadir}/snmp/mibs/
-%{__install} -p -D -m 0644 doc/KEEPALIVED-MIB %{buildroot}%{_datadir}/snmp/mibs/KEEPALIVED-MIB.txt
 %endif
 
 %clean
@@ -88,7 +84,7 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 
 %files
 %defattr(-,root,root,-)
-%doc AUTHOR ChangeLog CONTRIBUTORS COPYING README TODO VERSION
+%doc AUTHOR ChangeLog CONTRIBUTORS COPYING README TODO
 %doc doc/keepalived.conf.SYNOPSIS doc/NOTE_vrrp_vmac.txt doc/samples/
 %dir %{_sysconfdir}/keepalived/
 %dir %{_libexecdir}/keepalived/
@@ -97,6 +93,8 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %{_unitdir}/keepalived.service
 %if %{with snmp}
 %{_datadir}/snmp/mibs/KEEPALIVED-MIB.txt
+%{_datadir}/snmp/mibs/VRRP-MIB.txt
+%{_datadir}/snmp/mibs/VRRPv3-MIB.txt
 %endif
 %attr(0755,root,root) %{_bindir}/genhash
 %attr(0755,root,root) %{_sbindir}/keepalived
@@ -105,8 +103,14 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %{_mandir}/man8/keepalived.8*
 
 %changelog
-* Mon Mar 27 2017 Ryan O'Hara <rohara@redhat.com> - 1.2.13-9
-- Fix high number of close system calls (#1429880)
+* Wed Mar 22 2017 Ryan O'Hara <rohara@redhat.com> - 1.3.5-1
+- Rebase to upstream version 1.3.5 (#1419049)
+
+* Thu Mar 16 2017 Ryan O'Hara <rohara@redhat.com> - 1.3.4-2
+- Start keepalived after network-online.target (#1425828)
+
+* Wed Mar 15 2017 Ryan O'Hara <rohara@redhat.com> - 1.3.4-1
+- Rebase to upstream version 1.3.4 (#1419049)
 
 * Fri Jul 01 2016 Ryan O'Hara <rohara@redhat.com> - 1.2.13-8
 - Add PIDFile to systemd unit file (#1336190)
