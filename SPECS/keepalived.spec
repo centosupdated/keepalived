@@ -9,7 +9,7 @@
 Name: keepalived
 Summary: Load balancer and high availability service
 Version: 1.3.5
-Release: 6%{?dist}
+Release: 8%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -24,6 +24,7 @@ Patch3: bz1508435-load-ip-tables-handling.patch
 Patch4: bz1508435-no-segfault-ip_vs-load.patch
 Patch5: bz1508435-remove-ipset-handling.patch
 Patch6: bz1477587-exclude-mismatch-vips.patch
+Patch7: bz1652694-fix-buffer-overflow-http-status.patch
 
 Requires: ipset-libs
 Requires(post): systemd
@@ -61,6 +62,7 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
 
 %build
 %configure \
@@ -117,6 +119,12 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Thu Dec 31 2018 Ryan O'Hara <rohara@redhat.com> - 1.3.5-8
+- Fixed patch that was incorrectly removed (#1652694)
+
+* Mon Dec 10 2018 Ryan O'Hara <rohara@redhat.com> - 1.3.5-7
+- Fix buffer overflow when parsing HTTP status codes (#1652694)
+
 * Wed Jan 31 2018 Ryan O'Hara <rohara@redhat.com> - 1.3.5-6
 - Add net-snmp as BuildRequires (#1536252)
 
