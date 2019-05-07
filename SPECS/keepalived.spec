@@ -9,13 +9,18 @@
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
 Version: 2.0.10
-Release: 1%{?dist}
+Release: 4%{?dist}.1
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
 
 Source0: http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1: keepalived.service
+
+Patch1: bz1688892-fix-openssl-init-failure.patch
+Patch2: bz1688892-fix-openssl-init-genhash.patch
+Patch3: bz1688892-fix-openssl-init-config-check.patch
+Patch4: bz1688892-fix-openssl-init-configure.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -25,9 +30,11 @@ Requires(postun): systemd
 BuildRequires: net-snmp-devel
 %endif
 BuildRequires: gcc
+BuildRequires: automake
 BuildRequires: systemd-units
 BuildRequires: openssl-devel
 BuildRequires: libnl3-devel
+BuildRequires: ipset-devel
 BuildRequires: iptables-devel
 BuildRequires: libnfnetlink-devel
 
@@ -47,6 +54,10 @@ infrastructures.
 
 %prep
 %setup -q
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
 
 %build
 %configure \
@@ -96,10 +107,22 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Thu Apr 04 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-4.1
+- Rebuild for z-stream (#1690306)
+
+* Wed Mar 27 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-4
+- Bump release number (#1688892)
+
+* Mon Mar 18 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-3
+- Rework fix for OpenSSL initialization segfault (#1688892)
+
+* Fri Mar 15 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-2
+- Fix OpenSSL initialization segfault (#1688892)
+
 * Mon Nov 26 2018 Ryan O'Hara <rohara@redhat.com> - 2.0.10-1
 - Update to 2.0.10 (#1631816)
 
-* Mon Oct 06 2018 Ryan O'Hara <rohara@redhat.com> - 2.0.7-2
+* Mon Oct 08 2018 Ryan O'Hara <rohara@redhat.com> - 2.0.7-2
 - Remove BuildRequires for ipset-devel
 
 * Tue Oct 02 2018 Ryan O'Hara <rohara@redhat.com> - 2.0.7-1
