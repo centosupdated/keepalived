@@ -9,7 +9,7 @@
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
 Version: 2.0.10
-Release: 4%{?dist}.1
+Release: 4%{?dist}.2
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -21,6 +21,8 @@ Patch1: bz1688892-fix-openssl-init-failure.patch
 Patch2: bz1688892-fix-openssl-init-genhash.patch
 Patch3: bz1688892-fix-openssl-init-config-check.patch
 Patch4: bz1688892-fix-openssl-init-configure.patch
+Patch5: bz1693706-fix-smtp-alerts-segfault.patch
+Patch6: bz1693706-fix-smtp_helo_name-double-free.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -58,6 +60,8 @@ infrastructures.
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
+%patch6 -p1
 
 %build
 %configure \
@@ -107,6 +111,10 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Wed May 01 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-4.2
+- Fix segfault when smtp alerts configured (#1693706)
+- Fix double free when smtp_helo_name copied from local_name (#1693706)
+
 * Thu Apr 04 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-4.1
 - Rebuild for z-stream (#1690306)
 
