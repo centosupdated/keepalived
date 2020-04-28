@@ -1,6 +1,7 @@
 %bcond_without snmp
 %bcond_without vrrp
 %bcond_without sha1
+%bcond_with iptables
 %bcond_with profile
 %bcond_with debug
 
@@ -9,7 +10,7 @@
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
 Version: 2.0.10
-Release: 4%{?dist}.2
+Release: 10%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -23,6 +24,7 @@ Patch3: bz1688892-fix-openssl-init-config-check.patch
 Patch4: bz1688892-fix-openssl-init-configure.patch
 Patch5: bz1693706-fix-smtp-alerts-segfault.patch
 Patch6: bz1693706-fix-smtp_helo_name-double-free.patch
+Patch7: bz1792160-fix-fault-rename-interface.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -31,13 +33,15 @@ Requires(postun): systemd
 %if %{with snmp}
 BuildRequires: net-snmp-devel
 %endif
+%if %{with iptables}
+BuildRequires: ipset-devel
+BuildRequires: iptables-devel
+%endif
 BuildRequires: gcc
 BuildRequires: automake
 BuildRequires: systemd-units
 BuildRequires: openssl-devel
 BuildRequires: libnl3-devel
-BuildRequires: ipset-devel
-BuildRequires: iptables-devel
 BuildRequires: libnfnetlink-devel
 
 %description
@@ -62,12 +66,14 @@ infrastructures.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
 
 %build
 %configure \
     %{?with_debug:--enable-debug} \
     %{?with_profile:--enable-profile} \
     %{!?with_vrrp:--disable-vrrp} \
+    %{!?with_iptables:--disable-libiptc --disable-ipset} \
     %{?with_snmp:--enable-snmp --enable-snmp-rfc} \
     %{?with_sha1:--enable-sha1} \
     --with-init=systemd
@@ -111,15 +117,21 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %{_mandir}/man8/keepalived.8*
 
 %changelog
-* Wed May 01 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-4.2
+* Mon Feb 24 2020 Ryan O'Hara <rohara@redhat.com> - 2.0.10-10
+- Disable libiptc/ipset (#1806642)
+
+* Thu Jan 30 2020 Ryan O'Hara <rohara@redhat.com> - 2.0.10-9
+- Fix FAULT state when interface is renamed (#1792160)
+
+* Mon Jul 08 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-7
+- Add gating tests (#1682114)
+
+* Wed May 01 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-6
 - Fix segfault when smtp alerts configured (#1693706)
 - Fix double free when smtp_helo_name copied from local_name (#1693706)
 
-* Thu Apr 04 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-4.1
-- Rebuild for z-stream (#1690306)
-
-* Wed Mar 27 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-4
-- Bump release number (#1688892)
+* Wed Mar 27 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-5
+- Bump release nummber (#1688892)
 
 * Mon Mar 18 2019 Ryan O'Hara <rohara@redhat.com> - 2.0.10-3
 - Rework fix for OpenSSL initialization segfault (#1688892)
