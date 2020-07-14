@@ -10,7 +10,7 @@
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
 Version: 2.0.10
-Release: 10%{?dist}
+Release: 11%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -25,6 +25,7 @@ Patch4: bz1688892-fix-openssl-init-configure.patch
 Patch5: bz1693706-fix-smtp-alerts-segfault.patch
 Patch6: bz1693706-fix-smtp_helo_name-double-free.patch
 Patch7: bz1792160-fix-fault-rename-interface.patch
+Patch8: bz1683438-fix-vrrp_script-execution.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -67,6 +68,7 @@ infrastructures.
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
+%patch8 -p1
 
 %build
 %configure \
@@ -117,6 +119,9 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Tue Jun 16 2020 Ryan O'Hara <rohara@redhat.com> - 2.0.10-11
+- Fix vrrp_script execution (#1683438)
+
 * Mon Feb 24 2020 Ryan O'Hara <rohara@redhat.com> - 2.0.10-10
 - Disable libiptc/ipset (#1806642)
 
