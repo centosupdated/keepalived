@@ -9,7 +9,7 @@
 Name: keepalived
 Summary: Load balancer and high availability service
 Version: 1.3.5
-Release: 16%{?dist}
+Release: 19%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -38,8 +38,10 @@ patch17: bz1678480-resolve-compiler-warning.patch
 patch18: bz1678480-include-check_api-in-ipwrapper.patch
 patch19: bz1715308-make-checker-variables-non-global.patch
 patch20: bz1715308-fix-checkers-comparison-on-reload.patch
+patch21: bz1818891-build-with-latest-ipset.patch
+patch22: bz1784879-fix-vip-removal-on-abort.patch
 
-Requires: ipset-libs
+Requires: ipset-libs >= 7.1
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
@@ -52,7 +54,7 @@ BuildRequires: net-snmp-devel
 BuildRequires: systemd-units
 BuildRequires: openssl-devel
 BuildRequires: libnl3-devel
-BuildRequires: ipset-devel
+BuildRequires: ipset-devel >= 7.1
 BuildRequires: iptables-devel
 BuildRequires: libnfnetlink-devel
 
@@ -89,6 +91,8 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %patch18 -p1
 %patch19 -p1
 %patch20 -p1
+%patch21 -p1
+%patch22 -p1
 
 %build
 %configure \
@@ -145,6 +149,15 @@ Keepalived also implements the Virtual Router Redundancy Protocol
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Fri May 01 2020 Ryan O'Hara <rohara@redhat.com> - 1.3.5-19
+- Fix VIP removal on abort (#1784879)
+
+* Mon Mar 30 2020 Ryan O'Hara <rohara@redhat.com> - 1.3.5-18
+- Set required version for ipset-libs/ipset-devel (#1818891)
+
+* Mon Mar 30 2020 Ryan O'Hara <rohara@redhat.com> - 1.3.5-17
+- Build with latest ipset (#1818891)
+
 * Fri Jun 14 2019 Ryan O'Hara <rohara@redhat.com> - 1.3.5-16
 - Rework previous misc_script/vrrp_script patch (#1667292)
 
