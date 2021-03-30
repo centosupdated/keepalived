@@ -9,23 +9,14 @@
 
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
-Version: 2.0.10
-Release: 11%{?dist}
+Version: 2.1.5
+Release: 6%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
 
 Source0: http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1: keepalived.service
-
-Patch1: bz1688892-fix-openssl-init-failure.patch
-Patch2: bz1688892-fix-openssl-init-genhash.patch
-Patch3: bz1688892-fix-openssl-init-config-check.patch
-Patch4: bz1688892-fix-openssl-init-configure.patch
-Patch5: bz1693706-fix-smtp-alerts-segfault.patch
-Patch6: bz1693706-fix-smtp_helo_name-double-free.patch
-Patch7: bz1792160-fix-fault-rename-interface.patch
-Patch8: bz1683438-fix-vrrp_script-execution.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -61,14 +52,6 @@ infrastructures.
 
 %prep
 %setup -q
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
 
 %build
 %configure \
@@ -119,6 +102,13 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Tue Dec 15 2020 Ryan O'Hara <rohara@redhat.com> - 2.1.5-6
+- Fix changelog
+
+* Tue Oct 20 2020 Ryan O'Hara <rohara@redhat.com> - 2.1.5-5
+- Update to 2.1.5 (#1889440)
+- Fix intermittent child lost messages (#1868077)
+	
 * Tue Jun 16 2020 Ryan O'Hara <rohara@redhat.com> - 2.0.10-11
 - Fix vrrp_script execution (#1683438)
 
