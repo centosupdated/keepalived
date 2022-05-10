@@ -10,13 +10,17 @@
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
 Version: 2.1.5
-Release: 6%{?dist}
+Release: 8%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
 
 Source0: http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1: keepalived.service
+
+Patch1: bz1977716-revert-explicit-set-LOG_USER-facility.patch
+Patch2: bz1977716-use-LOG_DAEMON-facility-by-default.patch
+Patch3: bz2028350-fix-dbus-policy-restrictions.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -52,6 +56,9 @@ infrastructures.
 
 %prep
 %setup -q
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
 
 %build
 %configure \
@@ -102,6 +109,12 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Tue Jan 18 2022 Ryan O'Hara <rohara@redhat.com> - 2.1.5-8
+- Fix DBus policy restrictions (#2028350, CVE-2021-44225)
+
+* Fri Oct 29 2021 Ryan O'Hara <rohara@redhat.com> - 2.1.5-7
+- Fix log-facility option (#197716)
+
 * Tue Dec 15 2020 Ryan O'Hara <rohara@redhat.com> - 2.1.5-6
 - Fix changelog
 
