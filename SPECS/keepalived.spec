@@ -10,12 +10,14 @@
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
 Version: 2.2.4
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 
 Source0: http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1: keepalived.service
+
+Patch1: bz2028351-fix-dbus-policy-restrictions.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -56,6 +58,7 @@ infrastructures.
 
 %prep
 %setup -q
+%patch1 -p1
 
 %build
 %configure \
@@ -105,6 +108,9 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Mon Feb 21 2022 Ryan O'Hara <rohara@redhat.com> - 2.2.4-2
+- Fix DBus policy restrictions (#2028351, CVE-2021-44225)
+
 * Mon Aug 23 2021 Ryan O'Hara <rohara@redhat.com> - 2.2.4-1
 - Update to 2.2.4 (#1968596)
 
