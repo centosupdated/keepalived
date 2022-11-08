@@ -10,7 +10,7 @@
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
 Version: 2.1.5
-Release: 8%{?dist}
+Release: 9%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 Group: System Environment/Daemons
@@ -21,6 +21,7 @@ Source1: keepalived.service
 Patch1: bz1977716-revert-explicit-set-LOG_USER-facility.patch
 Patch2: bz1977716-use-LOG_DAEMON-facility-by-default.patch
 Patch3: bz2028350-fix-dbus-policy-restrictions.patch
+Patch4: bz2054249-fix-unweighted-track-scripts.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -59,6 +60,7 @@ infrastructures.
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
+%patch4 -p1
 
 %build
 %configure \
@@ -109,6 +111,9 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Thu Jul 21 2022 Ryan O'Hara <rohara@redhat.com> - 2.1.5-9
+- Fix removal of unweighted track scripts from sync group (#2054249)
+
 * Tue Jan 18 2022 Ryan O'Hara <rohara@redhat.com> - 2.1.5-8
 - Fix DBus policy restrictions (#2028350, CVE-2021-44225)
 
