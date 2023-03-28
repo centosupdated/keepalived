@@ -1,6 +1,7 @@
 %bcond_without snmp
 %bcond_without vrrp
 %bcond_without sha1
+%bcond_without json
 %bcond_without nftables
 %bcond_with profile
 %bcond_with debug
@@ -10,7 +11,7 @@
 Name: keepalived
 Summary: High Availability monitor built upon LVS, VRRP and service pollers
 Version: 2.2.4
-Release: 2%{?dist}
+Release: 6%{?dist}
 License: GPLv2+
 URL: http://www.keepalived.org/
 
@@ -18,6 +19,8 @@ Source0: http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1: keepalived.service
 
 Patch1: bz2028351-fix-dbus-policy-restrictions.patch
+Patch2: bz2102493-fix-variable-substitution.patch
+Patch3: bz2134749-fix-memory-leak-https-checks.patch
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -59,6 +62,8 @@ infrastructures.
 %prep
 %setup -q
 %patch1 -p1
+%patch2 -p1
+%patch3 -p1
 
 %build
 %configure \
@@ -68,6 +73,7 @@ infrastructures.
     %{?with_snmp:--enable-snmp --enable-snmp-rfc} \
     %{?with_nftables:--enable-nftables --disable-iptables} \
     %{?with_sha1:--enable-sha1} \
+    %{?with_sha1:--enable-json} \
     --with-init=systemd
 %{__make} %{?_smp_mflags} STRIP=/bin/true
 
@@ -108,6 +114,18 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %{_mandir}/man8/keepalived.8*
 
 %changelog
+* Fri Dec 23 2022 Ryan O'Hara <rohara@redhat.com> - 2.2.4-6
+- Fix unterminated endif in previous patch (#2134749)
+
+* Thu Dec 22 2022 Ryan O'Hara <rohara@redhat.com> - 2.2.4-5
+- Fix memory leak in https checks (#2134749)
+
+* Thu Dec 22 2022 Ryan O'Hara <rohara@redhat.com> - 2.2.4-4
+- Fix variable substitution in consditional lines (#2101493)
+
+* Thu Dec 22 2022 Ryan O'Hara <rohara@redhat.com> - 2.2.4-3
+- Enable JSON support (#2129819)
+
 * Mon Feb 21 2022 Ryan O'Hara <rohara@redhat.com> - 2.2.4-2
 - Fix DBus policy restrictions (#2028351, CVE-2021-44225)
 
